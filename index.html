@@ -10,10 +10,11 @@
   .welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:8px}
   .welcome img.drop{width:min(56vw,230px);height:auto;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35));animation:float 3.2s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  .welcome h1{font-size:clamp(38px,11vw,60px);line-height:1.15;color:#fff;margin-top:4px}
+  .welcome h1{font-size:clamp(40px,12vw,64px);line-height:1.15;color:#fff;margin-top:4px;text-shadow:0 6px 24px rgba(0,0,0,.35)}
   .welcome .sub{color:var(--sand);font-size:14px;letter-spacing:.5px}
   .form{margin-top:18px;text-align:right}
-  .form .lbl{color:#fff;margin-top:12px}
+  .form .lbl{color:#fff;margin-top:14px;font-size:15px}
+  .form .input{border-color:rgba(188,155,117,.9)}
   .balance{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F8F5F1;color:var(--navy);border-radius:16px;padding:12px 16px;margin-top:18px}
   .balance .l{display:flex;align-items:center;gap:10px;font-family:'Noto Kufi Arabic';font-weight:700}
   .balance .l img{width:40px;height:40px}
@@ -23,7 +24,7 @@
 </head>
 <body>
 <div class="app">
-  <div class="card dark" style="padding:22px 20px 24px">
+  <div style="padding:10px 4px 24px;max-width:440px;margin:0 auto;width:100%">
     <div class="welcome">
       <img class="drop" src="assets/drop.png" alt="دروب">
       <div class="sub">RER / WATER YEAR 2027</div>
