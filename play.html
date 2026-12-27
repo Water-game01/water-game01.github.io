@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09304E">
 <title>لكل قطرة عنوان</title>
-<link rel="stylesheet" href="style.css?v=20261227141804">
+<link rel="stylesheet" href="style.css?v=20261227143504">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(3,42,74,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(188,155,117,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -66,7 +66,8 @@
   .cell{position:relative;aspect-ratio:1;background:#F8F5F1;border-radius:4px;overflow:hidden;border:0;padding:0;cursor:pointer;display:block;width:100%}
   .cell.block{cursor:default;background:#F1EDE7}
   .cell.src,.cell.sink{cursor:default}
-  .cell svg{width:100%;height:100%;display:block}
+  .cell svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .cell{-webkit-tap-highlight-color:transparent;outline:none}
   .cell .rot{transform-origin:50px 50px;transition:transform .18s ease}
   .pipe-out{stroke:#0A3556;stroke-width:34;fill:none;stroke-linecap:butt}
   .pipe-in{stroke:#CBD5DF;stroke-width:20;fill:none;transition:stroke .35s}
@@ -521,7 +522,7 @@ function cellSVG(cell, lvl){
 let rotCount=[];
 function renderBoard(){
   const b=$('#board'); b.style.gridTemplateColumns=`repeat(${S.cols},1fr)`; b.style.width=Math.min(520, window.innerWidth-40)+'px'; b.innerHTML=''; rotCount=new Array(S.cells.length).fill(0);
-  S.cells.forEach((cell,k)=>{ const el=document.createElement('button'); el.type='button'; el.className='cell '+cell.type; el.dataset.k=k; el.innerHTML=cellSVG(cell,S.lv);
+  S.cells.forEach((cell,k)=>{ const el=document.createElement('div'); el.setAttribute('role','button'); el.tabIndex=0; el.className='cell '+cell.type; el.dataset.k=k; el.innerHTML=cellSVG(cell,S.lv);
     if(cell.type==='pipe'){ let m=cell.sol,t=0; while(m!==cell.mask&&t<4){m=rotCW(m);t++;} rotCount[k]=t; el.querySelector('.rot').style.transform=`rotate(${t*90}deg)`; el.onclick=()=>tap(k); }
     b.appendChild(el); });
   paint();
