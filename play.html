@@ -232,6 +232,7 @@ const $ = s => document.querySelector(s);
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + AR(Math.abs(n));
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'raseedak_v2';
 const store = { get:k=>{try{return JSON.parse(localStorage.getItem(KEY+'_'+k))}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(KEY+'_'+k,JSON.stringify(v))}catch(e){}} };
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('#'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -318,7 +319,7 @@ function renderMap(){
   $('#predBox').hidden = !(G.step===0 && G.pred==null);
   if (G.step===0 && G.pred==null){
     $('#mapChar img').src = CHARS.drop.img;
-    $('#mapMsg').innerHTML = `صباح الخير يا <b>${P.nick}</b>! أودعنا في محفظتك <b>٢٠٠ لتر</b>. تتوقع كم بيبقى معك آخر اليوم؟ حرّك المؤشر ثم اضغط <b>المنزل</b>.`;
+    $('#mapMsg').innerHTML = `صباح الخير يا <b>${esc(P.nick)}</b>! أودعنا في محفظتك <b>٢٠٠ لتر</b>. تتوقع كم بيبقى معك آخر اليوم؟ حرّك المؤشر ثم اضغط <b>المنزل</b>.`;
   } else if (cur){
     const who = cur.type==='pipe' ? 'flip' : cur.type==='locate' ? 'pin' : QOF(cur).who; const c = CHARS[who];
     $('#mapChar img').src = c.img;
@@ -611,10 +612,10 @@ function renderLeaderboard(){
   $('#tab-lb').innerHTML=`
     <p class="small muted">مرتبتك <b class="kufi">${AR(meIdx+1)}</b>${meIdx>0?` — الفارق مع المركز الأعلى <b class="kufi">${AR(top-lb[meIdx].pts)}</b> نقطة`:' — أنت في القمة!'}${lb[meIdx].training?' (تدريب، غير محسوب)':''}</p>
     <table class="lb"><tr><th>#</th><th>الاسم المستعار</th><th>الإدارة</th><th style="text-align:left">النقاط</th></tr>
-    ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${x.name}${x.me?' (أنت)':''}</td><td class="small">${x.dept}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
+    ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${esc(x.name)}${x.me?' (أنت)':''}</td><td class="small">${esc(x.dept)}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
     ${tie?`<div class="card water mt"><b class="kufi">تعادل! سؤال فاصل</b><div id="tieQ" class="mt"></div></div>`:''}
     <h3 class="mt2" style="font-size:16px;display:flex;align-items:center;gap:8px"><img src="assets/icons/trophy.png" alt="" style="width:28px;height:28px">تحدي الإدارات — متوسط النقاط</h3>
-    ${dAvg.map(x=>`<div class="diff"><span style="min-width:110px">${x.d}</span><div class="bar"><i style="width:${Math.min(100,x.avg/MAX()*100)}%"></i></div><b class="kufi" style="min-width:34px;text-align:left">${AR(x.avg)}</b></div>`).join('')}`;
+    ${dAvg.map(x=>`<div class="diff"><span style="min-width:110px">${esc(x.d)}</span><div class="bar"><i style="width:${Math.min(100,x.avg/MAX()*100)}%"></i></div><b class="kufi" style="min-width:34px;text-align:left">${AR(x.avg)}</b></div>`).join('')}`;
   if(tie){ const t=TIEBREAKERS[Math.floor(Math.random()*TIEBREAKERS.length)];
     $('#tieQ').innerHTML=`<div class="qtext" style="font-size:16px">${t.text}</div><div class="opts">${t.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${o}</span><span class="n">${AR(i+1)}</span></button>`).join('')}</div>`;
     document.querySelectorAll('#tieQ .opt').forEach(b=> b.onclick=()=>{ document.querySelectorAll('#tieQ .opt').forEach(x=>{x.disabled=true; if(+x.dataset.v===t.answer)x.classList.add('correct'); else if(x===b)x.classList.add('wrong'); else x.classList.add('dim');});

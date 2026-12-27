@@ -159,11 +159,11 @@ DEPARTMENTS.forEach(d=>{const o=document.createElement('option');o.textContent=d
 let pickChar='drop';
 ['drop','pin','flip'].forEach(k=>{ const c=CHARS[k]; const b=document.createElement('button'); b.type='button'; b.className=k==='drop'?'sel':''; b.innerHTML=`<img src="${c.img}" alt=""><b>${c.name}</b><span>${c.role}</span>`;
   b.onclick=()=>{document.querySelectorAll('#charPick button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pickChar=k;}; $('#charPick').appendChild(b); });
-$('#btnSave').onclick=()=>{ const nick=$('#nick').value.trim(); if(!nick){toast('اكتب اسمك المستعار أول'); $('#nick').focus(); return;}
+$('#btnSave').onclick=()=>{ const nick=$('#nick').value.replace(/[<>&"'`]/g,'').trim().slice(0,14); if(!nick){toast('اكتب اسمك المستعار أول'); $('#nick').focus(); return;}
   Profile.save({nick, dept:$('#dept').value, char:pickChar, code:pendingCode, since:new Date().toISOString().slice(0,10)}); location.href='play.html'; };
 
 /* الخطوة ٣ */
-function hub(){ const p=Profile.get(); if(!p) return; $('#hubName').textContent=`مرحبًا ${p.nick}`; $('#hubDept').textContent=`${p.dept} • ${CHARS[p.char].name} رفيقك`; $('#hubChar').src=CHARS[p.char].img; $('#topChip').textContent=p.nick+' • '+p.dept; show('s-hub'); }
+function hub(){ const p=Profile.get(); if(!p) return; $('#hubName').textContent=`مرحبًا ${p.nick}`; /* textContent — آمن */ $('#hubDept').textContent=`${p.dept} • ${CHARS[p.char].name} رفيقك`; $('#hubChar').src=CHARS[p.char].img; $('#topChip').textContent=p.nick+' • '+p.dept; show('s-hub'); }
 $('#btnReset').onclick=()=>{ if(confirm('تبديل البطاقة يبدأ من المسح من جديد. متأكد؟')){ Profile.clear(); location.href='index.html'; } };
 if (new URLSearchParams(location.search).has('switch') && Profile.get()) hub();
 if (Profile.get() && !new URLSearchParams(location.search).has('switch')) location.replace('play.html');
