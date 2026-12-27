@@ -272,3 +272,7 @@ table.lb td.pts{text-align:left;font-family:'Noto Kufi Arabic';font-weight:700}
   .tabs button{font-size:11px}
   .floor{grid-template-columns:repeat(2,1fr)}
 }
+
+/* حقوق المطوّر */
+.credit{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 4px 18px;direction:ltr;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:10.5px;letter-spacing:.2px;color:rgba(255,255,255,.55)}
+.credit img{height:14px;width:auto;opacity:.7}
