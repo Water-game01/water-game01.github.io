@@ -572,7 +572,7 @@ function pipeWon(){
   const next=G.steps[G.step+1];
   $('#pipecard').innerHTML=`
     <div class="tag">${STAGES[S.lvlIdx].name} • وصّل الموية</div>
-    <h2 style="font-size:22px;margin-top:4px">${PIPE_MSGS.win[S.lvlIdx%PIPE_MSGS.win.length]}</h2>
+    <h2 style="font-size:22px;margin-top:4px">${S.everLeaked ? 'وصل الماء! بس التسرب كلّفك شوي' : PIPE_MSGS.win[S.lvlIdx%PIPE_MSGS.win.length]}</h2>
     <div class="char" style="text-align:right;margin-top:12px"><img src="${S.everLeaked?'assets/drop.png':'assets/flip_water.png'}" alt="" style="${S.everLeaked?'':'width:120px;height:120px'}"><div class="bubble">وصل الماء لـ${AR(S.sinks.length)} ${S.sinks.length>1?'مصبّات':'مصبّ'} خلال ${AR(S.secs)} ثانية و${AR(S.taps)} لفة.${S.everLeaked?` التسرب سحب ${AR(S.lost)} لتر من محفظتك.`:' ولا قطرة ضاعت!'}</div></div>
     <div class="scorebox"><div><b>+${AR(pts)}</b><span>نقاط التوصيل</span></div><div><b>${sign(-S.lost)}</b><span>لتر من المحفظة</span></div><div><b>${AR(G.wallet)}</b><span>رصيدك الآن</span></div></div>
     <button class="btn block mt2" id="pipeNext"><img class="ic" src="assets/icons/${!next?'wallet':'btn_play'}.png" alt="">${!next?'إغلاق الحسابات':'الحي التالي: '+STAGES[next.stage].name}</button>`;
