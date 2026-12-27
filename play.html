@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09304E">
 <title>لكل قطرة عنوان</title>
-<link rel="stylesheet" href="style.css?v=20261227143504">
+<link rel="stylesheet" href="style.css?v=20261227143555">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(3,42,74,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(188,155,117,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -44,6 +44,12 @@
   .hot .dots i.p{border-radius:2px}
   .hot .dots i.p.on{background:var(--sand)}
   .hot.open .dots i{border-color:rgba(255,255,255,.6)}
+  .final-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;margin:10px 0 12px}
+  .final-badges .bf{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px}
+  .final-badges .bf img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));animation:hop 1.6s ease infinite}
+  .final-badges .bf:nth-child(2n) img{animation-delay:.3s}
+  .final-badges .bf span{font-size:11px;font-weight:700;color:#fff;line-height:1.3;text-align:center}
+  .final-badges .none{font-size:13px;opacity:.8}
   .char-final{display:flex;justify-content:center;align-items:center;gap:2px;margin:6px 0 10px;flex-wrap:wrap}
   .char-final img{width:80px;height:80px;object-fit:contain;animation:hop 1.4s ease infinite}
   .char-final img:nth-child(2){animation-delay:.2s}.char-final img:nth-child(3){animation-delay:.4s}
@@ -196,7 +202,7 @@
     <div class="card dark center">
       <div class="tag">إغلاق الحسابات</div>
       <h2 style="font-size:24px;margin-top:4px">مبروك! اكتملت مدينتك</h2>
-      <div class="char-final"><img src="assets/drop.png" alt=""><img src="assets/icons/trophy.png" alt=""><img src="assets/pin.png" alt=""><img src="assets/icons/city.png" alt=""><img src="assets/flip.png" alt=""></div>
+      <div class="final-badges" id="finalBadges"></div>
       <div class="bigscore" style="color:#fff"><span id="finalScore">0</span> <small>نقطة من <span id="maxScore"></span></small></div>
       <p class="small" style="opacity:.85" id="predNote"></p>
       <div class="ibtn-row mt" style="justify-content:center;gap:22px">
@@ -617,6 +623,8 @@ function renderBadges(){
     {ic:'trophy',n:'أسطورة الماء',d:'المركز الأول عند الإقفال',on:top&&top.me},
   ];
   G.badges=B.filter(b=>b.on).map(b=>b.n);
+  const earned=B.filter(b=>b.on);
+  $('#finalBadges').innerHTML = earned.length ? earned.map(b=>`<div class="bf"><img src="assets/icons/${b.ic}.png" alt=""><span>${b.n}</span></div>`).join('') : '<div class="none">لا شارات هذه المرة — الجولة الجاية أقرب!</div>';
   $('#tab-badges').innerHTML=`<div class="badges">${B.map(b=>`<div class="badge-i ${b.on?'on':'off'}"><img src="assets/icons/${b.ic}.png" alt=""><b>${b.n}</b><span>${b.d}</span></div>`).join('')}</div>`;
 }
 function leaderboard(){
