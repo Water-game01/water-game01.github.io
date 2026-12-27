@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09304E">
+<title>لكل قطرة عنوان</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* شريط المعلومات الثابت */
+  .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 12px;padding:8px 16px;background:rgba(248,245,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(188,155,117,.45)}
+  .hudbar .in{max-width:960px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+  .hudbar .me{display:flex;align-items:center;gap:8px;min-width:0}
+  .hudbar .me img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(9,48,78,.2))}
+  .hudbar .me b{font-family:'Noto Kufi Arabic';font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .hudbar .me span{font-size:10px;color:var(--muted);white-space:nowrap}
+  .hudbar .nums{display:flex;gap:6px;justify-content:center}
+  .hudbar .n{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(188,155,117,.55);border-radius:12px;padding:5px 10px;min-width:0}
+  .hudbar .n.wallet{background:var(--water)}
+  .hudbar .n img{width:26px;height:26px;object-fit:contain}
+  .hudbar .n .v{font-family:'Noto Kufi Arabic';font-weight:800;font-size:17px;line-height:1;white-space:nowrap}
+  .hudbar .n .k{font-size:9px;color:var(--muted);white-space:nowrap}
+  .hudbar .home{display:flex;align-items:center;gap:6px}
+  .hudbar .chipmini{font-size:10px;border:1px solid var(--sand);border-radius:999px;padding:2px 8px;background:#fff;white-space:nowrap}
+  @media (max-width:640px){
+    .hudbar .in{grid-template-columns:auto 1fr auto}
+    .hudbar .me b{max-width:84px;font-size:13px}
+    .hudbar .n{padding:4px 7px}.hudbar .n .v{font-size:15px}.hudbar .n img{width:22px;height:22px}
+    .hudbar .chipmini{display:none}
+  }
+  .pred{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .pred input[type=range]{flex:1;accent-color:#0A3556}
+  .pred .pv{font-family:'Noto Kufi Arabic';font-weight:800;font-size:18px;min-width:64px;text-align:center;background:var(--water);border-radius:10px;padding:6px}
+  .stagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+  .progress{height:6px;background:var(--water);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--sand),var(--navy));width:0;transition:width .5s}
+  .mapcard{padding:0}
+  .mapcard .inner{padding:14px 16px 6px}
+  .hot .dots{display:flex;gap:3px;justify-content:center;margin-top:3px}
+  .hot .dots i{width:9px;height:9px;border-radius:50%;background:rgba(10,53,86,.15);border:1px solid rgba(10,53,86,.25)}
+  .hot .dots i.q.on{background:var(--navy)}
+  .hot .dots i.p{border-radius:2px}
+  .hot .dots i.p.on{background:var(--sand)}
+  .hot.open .dots i{border-color:rgba(255,255,255,.6)}
+  .char-final{display:flex;justify-content:center;align-items:center;gap:2px;margin:6px 0 10px;flex-wrap:wrap}
+  .char-final img{width:80px;height:80px;object-fit:contain;animation:hop 1.4s ease infinite}
+  .char-final img:nth-child(2){animation-delay:.2s}.char-final img:nth-child(3){animation-delay:.4s}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .delta{position:fixed;top:120px;left:50%;transform:translateX(-50%);font-family:'Noto Kufi Arabic';font-weight:800;font-size:34px;pointer-events:none;opacity:0;z-index:40}
+  .delta.go{animation:rise 1.2s ease forwards}
+  @keyframes rise{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+  .orgstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .orgstat div{background:var(--water);border-radius:12px;padding:10px;text-align:center}
+  .orgstat b{display:block;font-family:'Noto Kufi Arabic';font-size:20px}
+  .orgstat span{font-size:11px;color:var(--muted)}
+  .diff{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+  .diff .bar{flex:1;height:8px;background:var(--water);border-radius:99px;overflow:hidden}
+  .diff .bar i{display:block;height:100%;background:var(--sand)}
+  .stepkind{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--sand);border-radius:999px;padding:3px 10px;background:#fff}
+  .stepkind img{width:16px;height:16px}
+
+  /* بازل المواسير */
+  .board{direction:ltr;display:grid;gap:3px;background:#BC9B75;padding:3px;border-radius:14px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .cell{position:relative;aspect-ratio:1;background:#F8F5F1;border-radius:4px;overflow:hidden;border:0;padding:0;cursor:pointer;display:block;width:100%}
+  .cell.block{cursor:default;background:#F1EDE7}
+  .cell.src,.cell.sink{cursor:default}
+  .cell svg{width:100%;height:100%;display:block}
+  .cell .rot{transform-origin:50px 50px;transition:transform .18s ease}
+  .pipe-out{stroke:#0A3556;stroke-width:34;fill:none;stroke-linecap:butt}
+  .pipe-in{stroke:#CBD5DF;stroke-width:20;fill:none;transition:stroke .35s}
+  .cell.wet .pipe-in{stroke:#5B9BD5}
+  .leakdot{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 0;background:#5B9BD5;transform:rotate(-45deg);box-shadow:0 0 0 2px #fff;animation:drip .8s infinite alternate}
+  @keyframes drip{from{transform:rotate(-45deg) translateY(0)}to{transform:rotate(-45deg) translateY(3px)}}
+  .cell .lbl{position:absolute;bottom:2px;left:4px;right:4px;text-align:center;font-family:'Noto Kufi Arabic';font-size:9px;font-weight:700;color:#0A3556;pointer-events:none;line-height:1.2;background:rgba(248,245,241,.85);border-radius:4px}
+  .cell.sink.wet{background:#E6EDF4}
+  .cell.sink.wet circle{fill:#D7E6F2;stroke:#0A3556}
+  .tileimg{position:absolute;left:50%;top:44%;width:62%;height:62%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(9,48,78,.2))}
+  .tileimg.src{width:52%;height:52%;top:46%}
+  .cell.block .tileimg{opacity:.85;top:50%}
+  .cell.sink:not(.wet) .tileimg{filter:grayscale(.6) opacity(.75)}
+  .tank{fill:#0A3556}.parcel{stroke:#BC9B75;stroke-width:1.5;fill:none;opacity:.8}
+  .pstats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .pstats span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(188,155,117,.5);border-radius:10px;padding:6px 10px;font-size:13px;font-family:'Noto Kufi Arabic';font-weight:700}
+  .pstats span img{width:20px;height:20px}
+  .pstats span.warn{color:var(--bad);border-color:var(--bad)}
+  .boardwrap{display:flex;justify-content:center}
+  .modal{position:fixed;inset:0;background:rgba(9,48,78,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:12px}
+  .modal.open{display:flex}
+  .modal .sheet{background:var(--card);border-radius:22px;padding:14px;max-width:460px;width:100%;max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:fade .25s ease}
+  .modal img.preview{width:100%;border-radius:14px;border:1px solid rgba(188,155,117,.5);display:block;box-shadow:var(--shadow)}
+  .modal .acts{display:flex;gap:8px;margin-top:12px}
+  .modal .acts .btn{flex:1;padding:12px 8px;font-size:14px}
+  @media (min-width:640px){.modal{align-items:center}}
+  .plan{max-width:520px;margin:12px auto 0;background:#fff;border:1px solid rgba(188,155,117,.5);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+  .plan svg{display:block;width:100%;height:auto}
+  .plan .room{fill:#F8F5F1;stroke:#BC9B75;stroke-width:1.4;cursor:pointer;transition:fill .15s}
+  .plan .room:hover{fill:#E6EDF4}
+  .plan .room.hit{fill:#EAF5EF;stroke:#2E7D5B;stroke-width:2.2}
+  .plan .room.miss{fill:#FBEDEA;stroke:#B4533C;stroke-width:2.2}
+  .plan text{font-family:'Noto Kufi Arabic';font-weight:700;font-size:11px;fill:#0A3556;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#F8F5F1;stroke-width:4px;stroke-linejoin:round}
+  .plan .fx{fill:none;stroke:#BC9B75;stroke-width:1;opacity:.8;pointer-events:none}
+  .plan .door{stroke:#0A3556;stroke-width:2.2;pointer-events:none}
+  .plan .pulse-drop{animation:dropin .5s ease}
+  @keyframes dropin{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+  .hot .dots i.l{transform:rotate(45deg);border-radius:1px;width:8px;height:8px}
+  .hot .dots i.l.on{background:#2E7D5B}
+  .scorebox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .scorebox div{background:var(--water);border-radius:12px;padding:10px;text-align:center}
+  .scorebox b{display:block;font-family:'Noto Kufi Arabic';font-size:20px}
+  .scorebox span{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- شريط المعلومات الثابت -->
+  <div class="hudbar"><div class="in">
+    <div class="me"><img id="hbChar" src="assets/drop.png" alt=""><div><b id="hbName">—</b><span id="hbDept"></span></div></div>
+    <div class="nums">
+      <div class="n wallet"><img src="assets/icons/wallet.png" alt=""><div><div class="v" id="hbWallet">٢٠٠</div><div class="k">لتر في المحفظة</div></div></div>
+      <div class="n"><img src="assets/icons/medal.png" alt=""><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
+    </div>
+    <div class="home"><span class="chipmini" id="modeChip"></span><a class="ibtn" href="index.html?switch=1" aria-label="البطاقة"><img src="assets/icons/btn_home.png" alt=""></a></div>
+  </div></div>
+
+  <!-- الخريطة -->
+  <section class="screen active" id="s-map">
+    <div class="card mapcard">
+      <div class="inner">
+        <div class="stagehead">
+          <div><h2 style="font-size:18px">خريطة يومك</h2><div class="small muted">اضغط الحي المضيء</div></div>
+          <span class="chip" id="qCount"></span>
+        </div>
+        <div class="progress"><i id="prog"></i></div>
+      </div>
+      <div class="mapstage" id="mapwrap"></div>
+      <div class="inner">
+        <div class="char sm" id="mapChar">
+          <img src="assets/drop.png" alt="">
+          <div class="bubble" id="mapMsg"></div>
+        </div>
+        <div id="predBox" hidden>
+          <div class="pred"><input type="range" id="pred" min="0" max="200" value="150" step="5"><div class="pv"><span id="predV">١٥٠</span> لتر</div></div>
+        </div>
+        <div class="legend"><span><img src="assets/icons/btn_play.png" alt="">الحي المفتوح</span><span><img src="assets/icons/btn_check.png" alt="">مكتمل</span><span><img src="assets/icons/lock.png" alt="">مغلق</span><span><img src="assets/icons/plant2.png" alt="">نبتتك تكبر مع كل إعادة استخدام</span></div>
+        <div class="ibtn-row mt" style="justify-content:space-between">
+          <select class="input" id="roundSel" style="width:auto;font-size:13px;padding:8px 10px"></select>
+          <button class="btn ghost sm" id="btnRestart">جولة جديدة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- السؤال -->
+  <section class="screen" id="s-q"><div class="card" id="qcard"></div></section>
+  <!-- التغذية الراجعة -->
+  <section class="screen" id="s-fb"><div class="card" id="fbcard"></div></section>
+
+  <!-- بازل المواسير -->
+  <section class="screen" id="s-pipe">
+    <div class="card" style="padding:14px">
+      <div class="qhead"><span class="num" id="pNum"></span><span class="stepkind"><img src="assets/icons/flip_ic.png" alt="">وصّل الموية</span><span class="kind" id="pInfo"></span></div>
+      <div class="char sm" style="margin:8px 0 10px"><img src="assets/pin.png" alt="" id="pchar"><div class="bubble" id="pmsg" style="font-size:14px"></div></div>
+      <div class="pstats"><span id="psLeak"><img src="assets/icons/check.png" alt=""><em id="psLeakV">٠</em> تسرب</span><span><img src="assets/icons/house.png" alt=""><em id="psServed">٠/٠</em> وصلها الماء</span><span><img src="assets/icons/drop_ic.png" alt=""><em id="psLost">٠</em> لتر ضاع</span></div>
+      <div class="boardwrap"><div class="board" id="board"></div></div>
+      <div class="ibtn-row mt" style="justify-content:space-between"><button class="btn ghost sm" id="btnReshuffle"><img class="ic" src="assets/icons/flip_ic.png" alt="">خريطة جديدة</button><span class="ibtn-lbl"><button class="ibtn" id="pipeMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>
+    </div>
+  </section>
+  <section class="screen" id="s-pipedone"><div class="card center" id="pipecard"></div></section>
+
+  <!-- تحديد موقع التسرب على مخطط المقر -->
+  <section class="screen" id="s-locate">
+    <div class="card" style="padding:14px">
+      <div class="qhead"><span class="num" id="lNum"></span><span class="stepkind"><img src="assets/icons/pin_ic.png" alt="">مهمة إضافية</span><span class="kind">+١٠ نقاط للموقع الصحيح</span></div>
+      <div class="char sm" style="margin:8px 0 4px"><img src="assets/drop.png" alt="" id="lchar"><div class="bubble" id="lmsg" style="font-size:14px"></div></div>
+      <div class="plan" id="plan"></div>
+      <div id="lresult" class="mt"></div>
+      <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="locMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>
+    </div>
+  </section>
+
+  <!-- كشف الحساب -->
+  <section class="screen" id="s-end">
+    <div class="card dark center">
+      <div class="tag">إغلاق الحسابات</div>
+      <h2 style="font-size:24px;margin-top:4px">مبروك! اكتملت مدينتك</h2>
+      <div class="char-final"><img src="assets/drop.png" alt=""><img src="assets/icons/trophy.png" alt=""><img src="assets/pin.png" alt=""><img src="assets/icons/city.png" alt=""><img src="assets/flip.png" alt=""></div>
+      <div class="bigscore" style="color:#fff"><span id="finalScore">0</span> <small>نقطة من <span id="maxScore"></span></small></div>
+      <p class="small" style="opacity:.85" id="predNote"></p>
+      <div class="ibtn-row mt" style="justify-content:center;gap:22px">
+        <span class="ibtn-lbl"><button class="ibtn lg" id="btnShare" aria-label="مشاركة"><img src="assets/icons/btn_share.png" alt=""></button>مشاركة النتيجة</span>
+        <span class="ibtn-lbl"><button class="ibtn lg" id="btnAgain" aria-label="جولة جديدة"><img src="assets/icons/btn_play.png" alt=""></button>جولة تدريب</span>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="tabs">
+        <button class="on" data-tab="stmt">كشف الحساب</button>
+        <button data-tab="badges">الشارات</button>
+        <button data-tab="lb">الترتيب</button>
+        <button data-tab="org">لوحة المنظّم</button>
+      </div>
+      <div id="tab-stmt"></div><div id="tab-badges" hidden></div><div id="tab-lb" hidden></div><div id="tab-org" hidden></div>
+    </div>
+    <div class="card water mt">
+      <h3 style="font-size:16px">مصادر المعلومات</h3>
+      <p class="small muted">القيم في اللعبة أوزان للعب، ولا تمثل استهلاكًا فعليًا.</p>
+      <ol class="small" id="srcList" style="line-height:1.9;padding-right:18px"></ol>
+    </div>
+  </section>
+
+  <div class="footer"><span>تصوّر مقترح للسجل العقاري • لكل قطرة عنوان</span><span>RER / WATER YEAR 2027</span></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="delta" id="delta"></div>
+<div class="modal" id="shareModal" role="dialog" aria-label="بطاقة النتيجة">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b class="kufi">بطاقة نتيجتك</b><button class="ibtn" id="shareClose" aria-label="إغلاق" style="width:36px;height:36px"><img src="assets/icons/btn_check.png" alt="" style="width:36px;height:36px"></button></div>
+    <img class="preview" id="sharePreview" alt="بطاقة النتيجة">
+    <div class="acts">
+      <button class="btn sand" id="shareNative"><img class="ic" src="assets/icons/share.png" alt="">مشاركة</button>
+      <a class="btn light" id="shareSave" download="لكل-قطرة-عنوان.png"><img class="ic" src="assets/icons/wallet.png" alt="">حفظ الصورة</a>
+      <button class="btn ghost" id="shareCopy">نسخ النص</button>
+    </div>
+    <p class="small muted center mt" style="margin-bottom:0">تظهر البطاقة باسمك المستعار فقط.</p>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="profile.js"></script>
+<script>
+/* ============ أدوات ============ */
+const $ = s => document.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + AR(Math.abs(n));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const KEY = 'raseedak_v2';
+const store = { get:k=>{try{return JSON.parse(localStorage.getItem(KEY+'_'+k))}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(KEY+'_'+k,JSON.stringify(v))}catch(e){}} };
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('#'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
+function floatDelta(txt, cls){ const d=$('#delta'); d.textContent=txt; d.style.color = cls==='plus'?'#2E7D5B':cls==='minus'?'#B4533C':'#0A3556'; d.classList.remove('go'); void d.offsetWidth; d.classList.add('go'); }
+
+const P = Profile.require();
+if (!P) throw new Error('no profile');
+
+/* ============ المستويات (بازل) ============ */
+const PIPE_LEVELS = [
+  {rows:4, cols:4, sinks:1, blocks:1, sinkNames:['بيتك'], sinkIcons:['house']},
+  {rows:5, cols:5, sinks:1, blocks:2, sinkNames:['الحديقة'], sinkIcons:['tree']},
+  {rows:5, cols:5, sinks:2, blocks:3, sinkNames:['المقر','البقالة'], sinkIcons:['office','shop']},
+  {rows:6, cols:6, sinks:2, blocks:4, sinkNames:['المطعم','النبتة'], sinkIcons:['shop','plant2']},
+  {rows:7, cols:7, sinks:3, blocks:6, sinkNames:['المدينة','السكني','الحديقة'], sinkIcons:['city','house','tree']},
+];
+const PIPE_MSGS = {
+  start:['أول حي: لفّ المواسير عشان يوصل الماء من الخزان لبيتك. كل فتحة مفتوحة فيها ماء تسحب من محفظتك.','الحديقة عطشانة. سكّر التسربات أول، ثم مدّ المسار.','حيّان في نفس الشبكة: المقر والبقالة. خطّط قبل ما تلف.','خريطة أوسع وتسربان يسحبون ضعف. ركّز على المسار الرئيسي.','آخر حي: ثلاثة مصبّات وخزان واحد. أنت المطوّر، والشبكة شبكتك.'],
+  leak:['فيه تسرب! محفظتك تنقص.','شوف القطرة… فتحة مفتوحة فيها ماء.','التسرب الصغير يكلّف مع الوقت.'],
+  progress:['وصل الماء! كمّل الباقي.','ممتاز، مصبّ ثاني صار له ماء.'],
+  win:['الشبكة محكمة ولا قطرة ضايعة!','واضح إنك من السجل العقاري — شبكة مرتبة وماء واصل.','نفس الموية، وصلت لكل بيت!'],
+};
+const PIPE_WIN_CLEAN = 20, PIPE_WIN_LEAKY = 10, PIPE_MAX_LOSS = 10;
+
+/* ============ الحالة ============ */
+let G = null, S = null, timer = null;
+const R = () => ROUNDS[G.round];
+function buildSteps(round){ const st=[]; for(let s=0;s<5;s++){ ROUNDS[round].questions.filter(q=>q.stage===s).forEach(q=>{ st.push({type:'q', n:q.n, stage:s}); if(q.locate) st.push({type:'locate', n:q.n, stage:s}); }); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
+const LOCATE_PTS = 10;
+function newGame(roundIdx){
+  const today = new Date().toISOString().slice(0,10);
+  return { round: roundIdx, steps: buildSteps(roundIdx), step: 0, wallet: 200, pts: 0, pipePts: 0, pipeLost: 0, streak: 0, streakBonus: false,
+    answers: [], puzzles: [], correctK: 0, reuse: 0, leakReported: false, located: false,
+    nick: P.nick, dept: P.dept, char: P.char, pred: null, official: (store.get('official_'+today) == null), date: today, startedAt: Date.now(), done:false };
+}
+const CUR = () => G.steps[G.step];
+const QOF = st => R().questions[st.n-1];
+const MAX = () => R().maxScore + 5*PIPE_WIN_CLEAN + LOCATE_PTS;
+function save(){ store.set('game', G); }
+
+/* ============ الشريط الثابت ============ */
+function hud(){
+  $('#hbName').textContent = P.nick; $('#hbDept').textContent = P.dept; $('#hbChar').src = CHARS[P.char].img;
+  if (!G) return;
+  const w=$('#hbWallet'), p=$('#hbPts');
+  const nw=AR(G.wallet), np=sign(G.pts+G.pipePts);
+  if (w.textContent!==nw){ w.textContent=nw; w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse'); }
+  if (p.textContent!==np){ p.textContent=np; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); }
+  $('#modeChip').textContent = G.official ? 'محاولة رسمية' : 'تدريب';
+}
+
+/* ============ الخريطة ============ */
+function stageState(si){
+  const idx = G.steps.map((s,i)=>s.stage===si?i:-1).filter(i=>i>=0);
+  if (G.step > idx[idx.length-1]) return 'done';
+  return (G.step >= idx[0]) ? 'open' : 'locked';
+}
+function renderMap(){
+  let s = `<img class="base" src="assets/map.png" alt="خريطة المدينة">`;
+  STAGES.forEach((st,i)=>{
+    const state = stageState(i);
+    const mark = state==='done' ? 'btn_check' : state==='locked' ? 'lock' : 'btn_play';
+    const idx = G.steps.map((x,k)=>x.stage===i?k:-1).filter(k=>k>=0);
+    const dots = idx.map(k=>`<i class="${G.steps[k].type==='pipe'?'p':G.steps[k].type==='locate'?'l':'q'} ${G.step>k?'on':''}"></i>`).join('');
+    s += `<button type="button" class="hot ${state}" data-i="${i}" style="left:${st.x}%;top:${st.y}%" aria-label="${st.name}">
+      <div class="ring"><img class="mark" src="assets/icons/${mark}.png" alt=""><span class="num">${AR(i+1)}</span></div>
+      <div class="lab"><b>${st.name}</b><span>${st.sub}</span><div class="dots">${dots}</div></div></button>`;
+  });
+  const pstage = G.done ? 3 : Math.min(G.reuse, 2);
+  s += `<img class="deco" src="assets/icons/plant${pstage}.png" alt="" style="left:50%;top:62%;width:${16+pstage*3}%">`;
+  if (G.leakReported) s += `<img class="deco" src="assets/icons/btn_check.png" alt="" style="left:92%;top:46%;width:9%">`;
+  $('#mapwrap').innerHTML = s;
+  document.querySelectorAll('.hot').forEach(g=> g.onclick = ()=>{
+    const i=+g.dataset.i, st=stageState(i);
+    if (st==='locked'){ toast('أكمل الحي السابق أولًا'); return; }
+    if (st==='done'){ toast('هذا الحي مكتمل ✓'); return; }
+    go();
+  });
+  const total=G.steps.length, done=G.step;
+  $('#qCount').textContent = `${AR(done)} / ${AR(total)} محطة`;
+  $('#prog').style.width = (done/total*100)+'%';
+  const cur = CUR();
+  $('#predBox').hidden = !(G.step===0 && G.pred==null);
+  if (G.step===0 && G.pred==null){
+    $('#mapChar img').src = CHARS.drop.img;
+    $('#mapMsg').innerHTML = `صباح الخير يا <b>${P.nick}</b>! أودعنا في محفظتك <b>٢٠٠ لتر</b>. تتوقع كم بيبقى معك آخر اليوم؟ حرّك المؤشر ثم اضغط <b>المنزل</b>.`;
+  } else if (cur){
+    const who = cur.type==='pipe' ? 'flip' : cur.type==='locate' ? 'pin' : QOF(cur).who; const c = CHARS[who];
+    $('#mapChar img').src = c.img;
+    $('#mapMsg').innerHTML = cur.type==='pipe' ? `<b>${STAGES[cur.stage].name}</b> ينتظر الماء. فليب جهّز لك شبكة المواسير.` : cur.type==='locate' ? `مهمة إضافية في <b>${STAGES[cur.stage].name}</b>: حدّد مكان التسرب على المخطط.` : `<b>${STAGES[cur.stage].name}</b> مفتوح. ${c.name} بانتظارك عند السؤال ${AR(QOF(cur).n)}.`;
+  }
+  hud();
+}
+$('#pred').oninput = e => $('#predV').textContent = AR(e.target.value);
+
+/* الانتقال للخطوة الحالية */
+function go(){
+  if (G.pred==null) G.pred = +$('#pred').value;
+  const cur = CUR(); if (!cur){ finish(); return; }
+  if (cur.type==='q') openQuestion(); else if (cur.type==='locate') openLocate(cur); else openPipe(cur.lvl);
+}
+function advance(){
+  const prev = CUR().stage;
+  G.step++; save();
+  if (G.step >= G.steps.length){ finish(); return; }
+  if (CUR().stage !== prev) toast('🔓 فُتح حي جديد: ' + STAGES[CUR().stage].name);
+  renderMap(); go();
+}
+function backToMap(){ renderMap(); show('s-map'); }
+
+/* ============ الأسئلة ============ */
+function openQuestion(){
+  const q = QOF(CUR()); const c = CHARS[q.who];
+  const kinds = {decision:'قرار يومي — يخصم من المحفظة', knowledge:'سؤال معرفي — +١٥ أو −٥', reuse:'إعادة استخدام — +٢٥', leak:'تحديد التسرب — +١٥', developer:'حل الحي المتكامل — +٢٥'};
+  let body = q.tf ? `<div class="tf"><button class="opt" data-v="true">صح</button><button class="opt" data-v="false">خطأ</button></div>`
+    : `<div class="opts">` + q.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${typeof o==='string'?o:o.t}</span><span class="n">${AR(i+1)}</span></button>`).join('') + `</div>`;
+  $('#qcard').innerHTML = `
+    <div class="qhead"><span class="num">${STAGES[q.stage].name} • ${AR(q.n)} / ${AR(R().questions.length)}</span><span class="who">${c.name} • ${c.role}</span><span class="kind">${kinds[q.type]}</span></div>
+    <div class="char"><img src="${c.img}" alt="${c.name}"><div class="bubble"><div class="qtitle">${q.title}</div><div class="qtext">${q.text}</div></div></div>
+    ${body}
+    <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="backMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>`;
+  $('#backMap').onclick = backToMap;
+  document.querySelectorAll('#qcard .opt').forEach(b=> b.onclick = ()=> answer(q, b.dataset.v));
+  show('s-q');
+}
+function answer(q, v){
+  document.querySelectorAll('#qcard .opt').forEach(b=>b.disabled=true);
+  let liters=0, points=0, correct=false, chosenText='';
+  if (q.type==='knowledge'){
+    const val = q.tf ? (v==='true') : +v; correct = (val === q.answer); points = correct ? 15 : -5;
+    chosenText = q.tf ? (val?'صح':'خطأ') : q.opts[val];
+    if (correct){ G.correctK++; G.streak++; if (G.streak===3 && !G.streakBonus){ G.streakBonus=true; G.pts+=10; } } else G.streak=0;
+    document.querySelectorAll('#qcard .opt').forEach(b=>{ const bv = q.tf ? (b.dataset.v==='true') : +b.dataset.v; if (bv===q.answer) b.classList.add('correct'); else if (bv===val) b.classList.add('wrong'); else b.classList.add('dim'); });
+  } else {
+    const o = q.opts[+v]; chosenText=o.t; correct = (+v===q.best); liters = o.l||0; points = o.p||0;
+    if (q.type==='reuse' && correct) G.reuse++;
+    if (q.type==='leak' && correct) G.leakReported = true;
+    document.querySelectorAll('#qcard .opt').forEach(b=>{ if (+b.dataset.v===q.best) b.classList.add('correct'); else if (+b.dataset.v===+v) b.classList.add('wrong'); else b.classList.add('dim'); });
+  }
+  G.wallet = Math.max(0, G.wallet + liters); G.pts += points;
+  G.answers[q.n-1] = {v, correct, liters, points, chosenText};
+  hud();
+  const d = liters||points; if (d) floatDelta((liters? sign(liters)+' لتر' : sign(points)+' نقطة'), d>0?'plus':'minus');
+  setTimeout(()=> feedback(q, correct, liters, points), 650);
+}
+function feedback(q, correct, liters, points){
+  const c = CHARS[q.who]; const src = SOURCES[q.src];
+  const effTxt = liters ? `${sign(liters)} لتر` : `${sign(points)} نقطة`;
+  const effCls = (liters||points) > 0 ? 'plus' : 'minus';
+  const streakNote = (q.type==='knowledge' && G.streak===3 && G.streakBonus) ? `<div class="effect plus mt" style="font-size:15px"><img src="assets/icons/medal.png" alt="" style="width:26px;height:26px">سلسلة ذهبية: +١٠ نقاط</div>` : '';
+  const headline = correct ? q.msg : (q.type==='knowledge' ? 'ما ضبطت هذي المرة. الإجابة الصحيحة: ' + (q.tf ? (q.answer?'صح':'خطأ') : q.opts[q.answer]) : 'فيه خيار أفضل: ' + q.opts[q.best].t);
+  const heroImg = (q.type==='reuse' && correct) ? 'assets/flip_water.png' : c.img;
+  const extra = '';
+  const next = CUR() && G.steps[G.step+1];
+  const nextLabel = !next ? 'إغلاق الحسابات' : next.type==='pipe' ? 'وصّل الموية لهذا الحي' : next.type==='locate' ? 'مهمة إضافية: حدّد مكان التسرب' : 'السؤال التالي';
+  $('#fbcard').innerHTML = `
+    <div class="char"><img src="${heroImg}" alt="" style="${heroImg.includes('flip_water')?'width:120px;height:120px':''}"><div class="bubble"><b>${headline}</b>${q.fact?`<div class="fact">${q.fact}</div>`:''}</div></div>
+    <div class="mt"><span class="effect ${effCls}">${effTxt}</span></div>
+    ${streakNote}
+    <div class="src">المرجع: <a href="${src.u}" target="_blank" rel="noopener">${src.n}</a></div>
+    ${extra}
+    <button class="btn block mt2" id="nextBtn"><img class="ic" src="assets/icons/${!next?'wallet':next.type==='pipe'?'flip_ic':next.type==='locate'?'pin_ic':'btn_play'}.png" alt="">${nextLabel}</button>
+    <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="fbMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>`;
+  $('#nextBtn').onclick = advance;
+  $('#fbMap').onclick = ()=>{ G.step++; save(); if (G.step>=G.steps.length) finish(); else backToMap(); };
+  save(); show('s-fb');
+}
+
+/* ============ مهمة إضافية: تحديد موقع التسرب على مخطط المقر ============ */
+const PLAN_ROOMS = [
+  {id:'reception', name:'الاستقبال',       x:0,   y:0,  w:95,  h:95},
+  {id:'meeting',   name:'قاعة الاجتماعات', x:95,  y:0,  w:110, h:95},
+  {id:'offices',   name:'المكاتب',         x:205, y:0,  w:95,  h:95},
+  {id:'kitchen',   name:'المطبخ',          x:0,   y:95, w:95,  h:105},
+  {id:'wc',        name:'دورات المياه',    x:95,  y:95, w:75,  h:105},
+  {id:'archive',   name:'الأرشيف',         x:170, y:95, w:130, h:105},
+];
+function planSVG(){
+  const rooms = PLAN_ROOMS.map(r=>`<g class="roomg" data-id="${r.id}"><rect class="room" x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${r.h-2}" rx="3"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2-8}">${r.name}</text></g>`).join('');
+  const fx = `
+    <rect class="fx" x="112" y="58" width="76" height="26" rx="6"/><circle class="fx" cx="125" cy="52" r="3"/><circle class="fx" cx="150" cy="52" r="3"/><circle class="fx" cx="175" cy="52" r="3"/>
+    <rect class="fx" x="20" y="160" width="54" height="16" rx="2"/><circle class="fx" cx="36" cy="168" r="4"/><circle class="fx" cx="56" cy="168" r="4"/>
+    <rect class="fx" x="106" y="160" width="14" height="22" rx="3"/><rect class="fx" x="126" y="160" width="14" height="22" rx="3"/><rect class="fx" x="146" y="160" width="14" height="22" rx="3"/>
+    <rect class="fx" x="186" y="150" width="20" height="36" rx="1"/><rect class="fx" x="210" y="150" width="20" height="36" rx="1"/><rect class="fx" x="234" y="150" width="20" height="36" rx="1"/><rect class="fx" x="258" y="150" width="20" height="36" rx="1"/>
+    <rect class="fx" x="220" y="56" width="22" height="12" rx="2"/><rect class="fx" x="250" y="56" width="22" height="12" rx="2"/><rect class="fx" x="220" y="74" width="22" height="12" rx="2"/><rect class="fx" x="250" y="74" width="22" height="12" rx="2"/>
+    <rect class="fx" x="22" y="66" width="50" height="12" rx="6"/>
+    <line class="door" x1="40" y1="95" x2="58" y2="95"/><line class="door" x1="120" y1="95" x2="138" y2="95"/><line class="door" x1="205" y1="30" x2="205" y2="48"/><line class="door" x1="95" y1="40" x2="95" y2="58"/><line class="door" x1="170" y1="140" x2="170" y2="158"/>
+    <line class="door" x1="0" y1="20" x2="0" y2="44" style="stroke:#BC9B75;stroke-width:4"/>`;
+  return `<svg viewBox="-2 -2 304 204" role="img" aria-label="مخطط المقر">${rooms}${fx}</svg>`;
+}
+function openLocate(step){
+  const q = QOF(step);
+  $('#lNum').textContent = `${STAGES[step.stage].name} • مخطط المقر`;
+  $('#lchar').src = CHARS.pin.img;
+  $('#lmsg').innerHTML = `${q.locate.prompt}. <span class="muted">اضغط الغرفة اللي فيها التسرب.</span>`;
+  $('#lresult').innerHTML = '';
+  $('#plan').innerHTML = planSVG();
+  let answered = false;
+  document.querySelectorAll('#plan .roomg').forEach(g=> g.onclick = ()=>{
+    if (answered) return; answered = true;
+    const ok = g.dataset.id === q.locate.target;
+    g.querySelector('.room').classList.add(ok?'hit':'miss');
+    const tg = document.querySelector(`#plan .roomg[data-id="${q.locate.target}"]`); tg.querySelector('.room').classList.add('hit');
+    const r = PLAN_ROOMS.find(x=>x.id===q.locate.target);
+    tg.insertAdjacentHTML('beforeend', `<image class="pulse-drop" href="assets/icons/drop_ic.png" x="${r.x+r.w/2-14}" y="${r.y+8}" width="28" height="28"/>`);
+    G.located = ok; if (ok){ G.pts += LOCATE_PTS; floatDelta('+'+AR(LOCATE_PTS)+' نقطة','plus'); }
+    hud(); save();
+    const next = G.steps[G.step+1];
+    $('#lresult').innerHTML = `
+      <div class="char sm"><img src="${CHARS.pin.img}" alt=""><div class="bubble"><b>${ok?'حدّدت الموقع بدقة! سهّلت المهمة على فريق المرافق.':'الموقع الصحيح: '+r.name+'. المرة الجاية ركّز على التفاصيل قبل البلاغ.'}</b></div></div>
+      <div class="mt"><span class="effect ${ok?'plus':'minus'}">${ok?'+'+AR(LOCATE_PTS)+' نقطة':'٠ نقطة'}</span></div>
+      <button class="btn block mt" id="locNext"><img class="ic" src="assets/icons/${!next?'wallet':next.type==='pipe'?'flip_ic':'btn_play'}.png" alt="">${!next?'إغلاق الحسابات':next.type==='pipe'?'وصّل الموية لهذا الحي':'السؤال التالي'}</button>`;
+    $('#locNext').onclick = advance;
+    $('#lresult').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  show('s-locate');
+}
+$('#locMap').onclick = backToMap;
+
+/* ============ بازل المواسير ============ */
+const U=1,Rr=2,D=4,L=8; const DIRS=[[U,-1,0],[Rr,0,1],[D,1,0],[L,0,-1]]; const OPP={1:4,2:8,4:1,8:2}; const rotCW=m=>((m<<1)|(m>>3))&15;
+function gen(lv){
+  for (let attempt=0; attempt<200; attempt++){
+    const {rows,cols}=lv; const N=rows*cols; const id=(r,c)=>r*cols+c; const blocked=new Set();
+    const edge=[]; for(let r=0;r<rows;r++){edge.push([r,0]);edge.push([r,cols-1]);} for(let c=1;c<cols-1;c++){edge.push([0,c]);edge.push([rows-1,c]);}
+    const [sr,sc]=edge[Math.floor(Math.random()*edge.length)]; const src=id(sr,sc);
+    while(blocked.size<lv.blocks){ const b=Math.floor(Math.random()*N); if(b!==src && Math.abs(Math.floor(b/cols)-sr)+Math.abs(b%cols-sc)>1) blocked.add(b); }
+    const far=[]; for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ const k=id(r,c); if(k===src||blocked.has(k))continue; if(Math.abs(r-sr)+Math.abs(c-sc)>=Math.floor((rows+cols)/2)-1) far.push(k); }
+    const sinks=[]; let guard=0;
+    while(sinks.length<lv.sinks && guard++<500){ const k=far[Math.floor(Math.random()*far.length)]; if(k==null)break; if(sinks.includes(k))continue; if(sinks.some(s=>Math.abs(Math.floor(s/cols)-Math.floor(k/cols))+Math.abs(s%cols-k%cols)<2))continue; sinks.push(k); }
+    if(sinks.length<lv.sinks) continue;
+    const adj=Array.from({length:N},()=>[]); const seen=new Uint8Array(N); const stack=[src]; seen[src]=1;
+    while(stack.length){ const cur=stack[stack.length-1]; const r=Math.floor(cur/cols),c=cur%cols; const nb=[];
+      DIRS.forEach(([d,dr,dc])=>{ const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=rows||nc>=cols)return; const k=id(nr,nc); if(blocked.has(k)||seen[k])return; nb.push([k,d]); });
+      if(!nb.length){stack.pop();continue;} const [k,d]=nb[Math.floor(Math.random()*nb.length)]; seen[k]=1; adj[cur].push([k,d]); adj[k].push([cur,OPP[d]]); stack.push(k); }
+    if(sinks.some(s=>!seen[s])) continue;
+    const keep=new Set([src,...sinks]); let changed=true;
+    while(changed){ changed=false; for(let k=0;k<N;k++){ if(keep.has(k)||!seen[k])continue; if(adj[k].length===1){ const [o]=adj[k][0]; adj[o]=adj[o].filter(e=>e[0]!==k); adj[k]=[]; seen[k]=0; changed=true; } } }
+    const sol=new Uint8Array(N); for(let k=0;k<N;k++) adj[k].forEach(([o,d])=>sol[k]|=d);
+    if(sol[src]===0) continue;
+    const decoys=[3,6,12,9,5,10,7,14,13,11]; const cells=[];
+    for(let k=0;k<N;k++){ let type='pipe', mask=sol[k];
+      if(k===src)type='src'; else if(sinks.includes(k))type='sink'; else if(blocked.has(k))type='block'; else if(!mask){ mask=decoys[Math.floor(Math.random()*decoys.length)]; }
+      let cur=mask; if(type==='pipe'){ const t=Math.floor(Math.random()*4); for(let i=0;i<t;i++)cur=rotCW(cur); }
+      cells.push({type,sol:mask,mask:cur,sinkIdx:sinks.indexOf(k),icon:['office','shop','tree','house'][Math.floor(Math.random()*4)]}); }
+    const st={lv,rows,cols,cells,src,sinks,started:false,taps:0,secs:0,leakTicks:0,lost:0,everLeaked:false,won:false,leaks:0,served:0};
+    if(evaluate(st).win){ const i=cells.findIndex((c,k)=>c.type==='pipe'&&sol[k]&&sol[k]!==15&&!(sol[k]===5||sol[k]===10)); if(i>=0)cells[i].mask=rotCW(cells[i].mask); else continue; }
+    return st;
+  }
+  return null;
+}
+function evaluate(st){
+  const {rows,cols,cells,src}=st; const N=rows*cols; const wet=new Uint8Array(N); const leaks=[]; const q=[src]; wet[src]=1;
+  while(q.length){ const k=q.shift(); const r=Math.floor(k/cols),c=k%cols; const m=cells[k].mask;
+    DIRS.forEach(([d,dr,dc])=>{ if(!(m&d))return; const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=rows||nc>=cols){leaks.push([k,d]);return;}
+      const nk=nr*cols+nc; const n=cells[nk]; if(n.type==='block'||!(n.mask&OPP[d])){leaks.push([k,d]);return;} if(!wet[nk]){wet[nk]=1;q.push(nk);} }); }
+  const served=st.sinks.filter(s=>wet[s]).length;
+  return {wet,leaks,served,win:served===st.sinks.length&&leaks.length===0};
+}
+function pipeSVG(mask){ let p=''; if(mask&U)p+='M50 50 V0 '; if(mask&Rr)p+='M50 50 H100 '; if(mask&D)p+='M50 50 V100 '; if(mask&L)p+='M50 50 H0 '; return `<path class="pipe-out" d="${p}"/><path class="pipe-in" d="${p}"/>`; }
+function cellSVG(cell, lvl){
+  if(cell.type==='block') return `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="6" class="parcel"/><path d="M6 40 H94 M60 6 V94" class="parcel" stroke-dasharray="3 3"/></svg><img class="tileimg" src="assets/icons/${cell.icon}.png" alt="">`;
+  if(cell.type==='src') return `<svg viewBox="0 0 100 100">${pipeSVG(cell.mask)}<rect x="20" y="20" width="60" height="60" rx="14" class="tank"/></svg><img class="tileimg src" src="assets/icons/drop_ic.png" alt=""><div class="lbl" style="color:#fff">الخزان</div>`;
+  if(cell.type==='sink') return `<svg viewBox="0 0 100 100">${pipeSVG(cell.mask)}<circle cx="50" cy="46" r="27" fill="#F8F5F1" stroke="#BC9B75" stroke-width="2"/></svg><img class="tileimg" src="assets/icons/${lvl.sinkIcons[cell.sinkIdx]||'house'}.png" alt=""><div class="lbl">${lvl.sinkNames[cell.sinkIdx]||'حي'}</div>`;
+  return `<svg viewBox="0 0 100 100"><g class="rot">${pipeSVG(cell.sol||cell.mask)}</g></svg>`;
+}
+let rotCount=[];
+function renderBoard(){
+  const b=$('#board'); b.style.gridTemplateColumns=`repeat(${S.cols},1fr)`; b.style.width=Math.min(520, window.innerWidth-40)+'px'; b.innerHTML=''; rotCount=new Array(S.cells.length).fill(0);
+  S.cells.forEach((cell,k)=>{ const el=document.createElement('button'); el.type='button'; el.className='cell '+cell.type; el.dataset.k=k; el.innerHTML=cellSVG(cell,S.lv);
+    if(cell.type==='pipe'){ let m=cell.sol,t=0; while(m!==cell.mask&&t<4){m=rotCW(m);t++;} rotCount[k]=t; el.querySelector('.rot').style.transform=`rotate(${t*90}deg)`; el.onclick=()=>tap(k); }
+    b.appendChild(el); });
+  paint();
+}
+function paint(){
+  const ev=evaluate(S);
+  document.querySelectorAll('.cell').forEach(el=>{ const k=+el.dataset.k; el.classList.toggle('wet',!!ev.wet[k]); el.querySelectorAll('.leakdot').forEach(x=>x.remove()); });
+  ev.leaks.forEach(([k,d])=>{ const el=document.querySelector(`.cell[data-k="${k}"]`); const dot=document.createElement('span'); dot.className='leakdot';
+    dot.style.cssText={1:'top:2px;left:calc(50% - 7px)',2:'right:2px;top:calc(50% - 7px)',4:'bottom:2px;left:calc(50% - 7px)',8:'left:2px;top:calc(50% - 7px)'}[d]; el.appendChild(dot); });
+  S.leaks=ev.leaks.length; S.served=ev.served; pipeStats();
+  if(ev.win && !S.won){ S.won=true; stopTimer(); setTimeout(pipeWon,500); }
+  return ev;
+}
+function pipeStats(){
+  $('#psLeakV').textContent=AR(S.leaks); $('#psLeak').classList.toggle('warn',S.leaks>0); $('#psLeak img').src=`assets/icons/${S.leaks?'drop_ic':'check'}.png`;
+  $('#psServed').textContent=`${AR(S.served)}/${AR(S.sinks.length)}`; $('#psLost').textContent=AR(S.lost);
+}
+function tap(k){
+  if(S.won) return; const cell=S.cells[k]; cell.mask=rotCW(cell.mask); S.taps++;
+  rotCount[k]++; document.querySelector(`.cell[data-k="${k}"] .rot`).style.transform=`rotate(${rotCount[k]*90}deg)`;
+  if(!S.started){ S.started=true; startTimer(); }
+  const before=S.served; const ev=paint(); if(ev.served>before && !ev.win) say('drop', PIPE_MSGS.progress[Math.floor(Math.random()*PIPE_MSGS.progress.length)]);
+}
+function startTimer(){ stopTimer(); timer=setInterval(()=>{ S.secs++; if(S.leaks>0){ S.everLeaked=true; S.leakTicks++;
+  if(S.leakTicks%2===0 && S.lost<PIPE_MAX_LOSS && G.wallet>0){ S.lost++; G.wallet--; G.pipeLost++; hud(); pipeStats(); }
+  if(S.secs%6===0) say('drop', PIPE_MSGS.leak[Math.floor(Math.random()*PIPE_MSGS.leak.length)]); } },1000); }
+function stopTimer(){ clearInterval(timer); timer=null; }
+function say(who,txt){ $('#pchar').src=CHARS[who].img; $('#pmsg').textContent=txt; }
+function openPipe(lvlIdx){
+  const lv=PIPE_LEVELS[lvlIdx]; S=gen(lv)||gen(lv); S.lvlIdx=lvlIdx;
+  $('#pNum').textContent=`${STAGES[lvlIdx].name} • شبكة ${AR(lv.rows)}×${AR(lv.cols)}`;
+  $('#pInfo').textContent=`${AR(lv.sinks)} ${lv.sinks>1?'مصبّات':'مصبّ'} • +${AR(PIPE_WIN_CLEAN)} بلا تسرب`;
+  say('flip', PIPE_MSGS.start[lvlIdx]); renderBoard(); show('s-pipe');
+}
+$('#btnReshuffle').onclick=()=>{ if(!S) return; stopTimer(); openPipe(S.lvlIdx); };
+$('#pipeMap').onclick=()=>{ stopTimer(); backToMap(); };
+window.addEventListener('resize',()=>{ if(S&&$('#s-pipe').classList.contains('active')) $('#board').style.width=Math.min(520, window.innerWidth-40)+'px'; });
+function pipeWon(){
+  const pts=S.everLeaked?PIPE_WIN_LEAKY:PIPE_WIN_CLEAN; G.pipePts+=pts; G.puzzles[S.lvlIdx]={pts,lost:S.lost,secs:S.secs,taps:S.taps,clean:!S.everLeaked}; hud(); save();
+  floatDelta('+'+AR(pts)+' نقطة','plus');
+  const next=G.steps[G.step+1];
+  $('#pipecard').innerHTML=`
+    <div class="tag">${STAGES[S.lvlIdx].name} • وصّل الموية</div>
+    <h2 style="font-size:22px;margin-top:4px">${PIPE_MSGS.win[S.lvlIdx%PIPE_MSGS.win.length]}</h2>
+    <div class="char" style="text-align:right;margin-top:12px"><img src="${S.everLeaked?'assets/drop.png':'assets/flip_water.png'}" alt="" style="${S.everLeaked?'':'width:120px;height:120px'}"><div class="bubble">وصل الماء لـ${AR(S.sinks.length)} ${S.sinks.length>1?'مصبّات':'مصبّ'} خلال ${AR(S.secs)} ثانية و${AR(S.taps)} لفة.${S.everLeaked?` التسرب سحب ${AR(S.lost)} لتر من محفظتك.`:' ولا قطرة ضاعت!'}</div></div>
+    <div class="scorebox"><div><b>+${AR(pts)}</b><span>نقاط التوصيل</span></div><div><b>${sign(-S.lost)}</b><span>لتر من المحفظة</span></div><div><b>${AR(G.wallet)}</b><span>رصيدك الآن</span></div></div>
+    <button class="btn block mt2" id="pipeNext"><img class="ic" src="assets/icons/${!next?'wallet':'btn_play'}.png" alt="">${!next?'إغلاق الحسابات':'الحي التالي: '+STAGES[next.stage].name}</button>`;
+  $('#pipeNext').onclick=advance; show('s-pipedone');
+}
+
+/* ============ النهاية ============ */
+function finish(){
+  if (!G.done){ G.pts += 20; G.done = true; G.final = G.wallet + G.pts + G.pipePts; save();
+    const res = store.get('results')||[];
+    res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,round:R().id,answers:G.answers.map(a=>a&&a.correct),wallet:G.wallet,secs:Math.round((Date.now()-G.startedAt)/1000)});
+    store.set('results',res); }
+  renderMap();
+  $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
+  const diff=G.wallet-G.pred;
+  $('#predNote').textContent=`توقعت ${AR(G.pred)} لترًا وبقي معك ${AR(G.wallet)} لترًا${diff===0?' — توقع دقيق!':diff>0?' — أحسن من توقعك بـ'+AR(diff)+' لتر':' — أقل من توقعك بـ'+AR(-diff)+' لتر'}. كل لتر متبقٍ = نقطة ترتيب.`;
+  renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); renderSources(); show('s-end');
+}
+function renderStatement(){
+  const qs=R().questions; const rows=[]; rows.push(['الإيداع الافتتاحي','٢٠٠ لتر']);
+  qs.forEach((q,i)=>{ const a=G.answers[i]; if(a&&a.liters) rows.push([`${q.title} — ${a.chosenText}`, `${sign(a.liters)} لتر`]); });
+  if (G.pipeLost) rows.push(['تسربات شبكات المواسير', `${sign(-G.pipeLost)} لتر`]);
+  rows.push(['المتبقي في المحفظة', `${AR(G.wallet)} لترًا`]);
+  const k=G.answers.filter((a,i)=>a&&qs[i].type==='knowledge');
+  rows.push([`${AR(k.filter(a=>a.correct).length)} إجابات معرفية صحيحة${k.filter(a=>!a.correct).length?` و${AR(k.filter(a=>!a.correct).length)} خاطئة`:''}`, `${sign(k.reduce((s,a)=>s+a.points,0))} نقطة`]);
+  rows.push([`فرص إعادة الاستخدام (${AR(G.reuse)} من ٢)`, `${sign(G.reuse*25)} نقطة`]);
+  rows.push(['الإبلاغ عن التسرب', `${sign(G.leakReported?15:0)} نقطة`]);
+  rows.push(['مهمة إضافية: تحديد موقع التسرب على المخطط', `${sign(G.located?LOCATE_PTS:0)} نقطة`]);
+  const dev=G.answers[9]; rows.push(['تطوير الحي', `${sign(dev&&dev.points||0)} نقطة`]);
+  rows.push(['سلسلة المعرفة', `${sign(G.streakBonus?10:0)} نقطة`]);
+  const clean=G.puzzles.filter(p=>p&&p.clean).length;
+  rows.push([`توصيل الموية لخمسة أحياء (${AR(clean)} بلا تسرب)`, `${sign(G.pipePts)} نقطة`]);
+  rows.push(['إكمال المدينة','+٢٠ نقطة']);
+  $('#tab-stmt').innerHTML=`<table class="stmt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr class="total"><td>النتيجة النهائية</td><td>${AR(G.final)} من ${AR(MAX())}</td></tr></table>
+  <p class="small muted mt">${G.official?'محاولة رسمية — تدخل في متوسط الإدارة.':'محاولة تدريب — خارج الترتيب.'}</p>`;
+}
+function renderBadges(){
+  const top=leaderboard()[0];
+  const B=[
+    {ic:'drop_ic',n:'دروب بوس',d:'العلامة الكاملة '+AR(MAX()),on:G.final>=MAX()},
+    {ic:'pin_ic',n:'خبير المعرفة',d:'خمس إجابات معرفية صحيحة',on:G.correctK>=5},
+    {ic:'flip_ic',n:'فليب ماستر',d:'إعادة الاستخدام مرتين',on:G.reuse>=2},
+    {ic:'house',n:'دقة موقع',d:'تحديد موقع التسرب على المخطط',on:G.located},
+    {ic:'tree',n:'مهندس الشبكة',d:'خمس شبكات بلا أي تسرب',on:G.puzzles.filter(p=>p&&p.clean).length===5},
+    {ic:'city',n:'بنّاء المدينة',d:'إنهاء الأحياء الخمسة',on:true},
+    {ic:'medal',n:'سلسلة ذهبية',d:'ثلاث إجابات معرفية متتالية',on:G.streakBonus},
+    {ic:'trophy',n:'أسطورة الماء',d:'المركز الأول عند الإقفال',on:top&&top.me},
+  ];
+  G.badges=B.filter(b=>b.on).map(b=>b.n);
+  $('#tab-badges').innerHTML=`<div class="badges">${B.map(b=>`<div class="badge-i ${b.on?'on':'off'}"><img src="assets/icons/${b.ic}.png" alt=""><b>${b.n}</b><span>${b.d}</span></div>`).join('')}</div>`;
+}
+function leaderboard(){
+  const mine=(store.get('results')||[]).filter(r=>r.official).map(r=>({name:r.nick,dept:r.dept,pts:r.pts,me:r.nick===G.nick&&r.date===G.date}));
+  const all=[...SAMPLE_LEADERS.map(x=>({...x, pts:x.pts+(MAX()-R().maxScore)-10})), ...mine];
+  if(!mine.some(m=>m.me)) all.push({name:G.nick,dept:G.dept,pts:G.final,me:true,training:!G.official});
+  return all.sort((a,b)=>b.pts-a.pts);
+}
+function renderLeaderboard(){
+  const lb=leaderboard(); const meIdx=lb.findIndex(x=>x.me); const top=lb[0].pts; const tie=lb.filter(x=>x.pts===lb[meIdx].pts).length>1;
+  const depts={}; lb.forEach(x=>{(depts[x.dept]=depts[x.dept]||[]).push(x.pts);});
+  const dAvg=Object.entries(depts).map(([d,a])=>({d,avg:Math.round(a.reduce((s,v)=>s+v,0)/a.length)})).sort((a,b)=>b.avg-a.avg);
+  $('#tab-lb').innerHTML=`
+    <p class="small muted">مرتبتك <b class="kufi">${AR(meIdx+1)}</b>${meIdx>0?` — الفارق مع المركز الأعلى <b class="kufi">${AR(top-lb[meIdx].pts)}</b> نقطة`:' — أنت في القمة!'}${lb[meIdx].training?' (تدريب، غير محسوب)':''}</p>
+    <table class="lb"><tr><th>#</th><th>الاسم المستعار</th><th>الإدارة</th><th style="text-align:left">النقاط</th></tr>
+    ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${x.name}${x.me?' (أنت)':''}</td><td class="small">${x.dept}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
+    ${tie?`<div class="card water mt"><b class="kufi">تعادل! سؤال فاصل</b><div id="tieQ" class="mt"></div></div>`:''}
+    <h3 class="mt2" style="font-size:16px;display:flex;align-items:center;gap:8px"><img src="assets/icons/trophy.png" alt="" style="width:28px;height:28px">تحدي الإدارات — متوسط النقاط</h3>
+    ${dAvg.map(x=>`<div class="diff"><span style="min-width:110px">${x.d}</span><div class="bar"><i style="width:${Math.min(100,x.avg/MAX()*100)}%"></i></div><b class="kufi" style="min-width:34px;text-align:left">${AR(x.avg)}</b></div>`).join('')}`;
+  if(tie){ const t=TIEBREAKERS[Math.floor(Math.random()*TIEBREAKERS.length)];
+    $('#tieQ').innerHTML=`<div class="qtext" style="font-size:16px">${t.text}</div><div class="opts">${t.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${o}</span><span class="n">${AR(i+1)}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('#tieQ .opt').forEach(b=> b.onclick=()=>{ document.querySelectorAll('#tieQ .opt').forEach(x=>{x.disabled=true; if(+x.dataset.v===t.answer)x.classList.add('correct'); else if(x===b)x.classList.add('wrong'); else x.classList.add('dim');});
+      $('#tieQ').insertAdjacentHTML('beforeend',`<p class="fact">${+b.dataset.v===t.answer?'إجابة صحيحة — تُحسم المرتبة لصالحك.':'إجابة غير صحيحة — مرتبة مشتركة إن استمر التعادل.'} ${t.fact}</p>`); }); }
+}
+function renderOrg(){
+  const res=store.get('results')||[]; const qs=R().questions; const n=res.length, off=res.filter(r=>r.official).length;
+  const avg=n?Math.round(res.reduce((s,r)=>s+r.pts,0)/n):0; const secs=n?Math.round(res.reduce((s,r)=>s+(r.secs||0),0)/n):0;
+  const diff=qs.map((q,i)=>{ const rs=res.filter(r=>r.round===R().id&&r.answers&&r.answers[i]!=null); const ok=rs.filter(r=>r.answers[i]).length; return {n:q.n,t:q.title,p:rs.length?Math.round(ok/rs.length*100):0}; });
+  $('#tab-org').innerHTML=`<p class="small muted">بيانات هذا الجهاز فقط.</p>
+    <div class="orgstat"><div><b>${AR(n)}</b><span>جولات مكتملة</span></div><div><b>${AR(off)}</b><span>محاولات رسمية</span></div><div><b>${AR(avg)}</b><span>متوسط النقاط</span></div><div><b>${AR(Math.floor(secs/60))}:${AR(String(secs%60).padStart(2,'0'))}</b><span>متوسط زمن الجولة</span></div></div>
+    <h3 class="mt" style="font-size:15px">صعوبة الأسئلة</h3>
+    ${diff.map(d=>`<div class="diff"><span style="min-width:130px" class="small">${AR(d.n)} • ${d.t}</span><div class="bar"><i style="width:${d.p}%;background:${d.p<50?'#B4533C':'#BC9B75'}"></i></div><b class="kufi" style="min-width:40px;text-align:left">${AR(d.p)}٪</b></div>`).join('')}
+    <button class="btn ghost sm mt" id="clearData">مسح بيانات هذا الجهاز</button>`;
+  $('#clearData').onclick=()=>{ if(confirm('مسح كل النتائج المحفوظة على هذا الجهاز؟')){ Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k)); toast('تم المسح'); } };
+}
+function renderSources(){ const used=[...new Set(R().questions.map(q=>q.src))]; $('#srcList').innerHTML=used.map(k=>`<li>${SOURCES[k].n}<br><a href="${SOURCES[k].u}" target="_blank" rel="noopener" style="word-break:break-all;color:var(--navy)">${SOURCES[k].u}</a></li>`).join(''); }
+document.querySelectorAll('.tabs button').forEach(b=> b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); ['stmt','badges','lb','org'].forEach(t=> $('#tab-'+t).hidden=(t!==b.dataset.tab)); });
+/* ============ بطاقة النتيجة (صورة) ============ */
+function loadImg(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+async function buildShareCard(){
+  try{ await Promise.all([document.fonts.load("800 90px 'Noto Kufi Arabic'"), document.fonts.load("700 40px 'Noto Kufi Arabic'"), document.fonts.load("500 36px 'Noto Sans Arabic'")]); }catch(e){}
+  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.direction='rtl';
+  // خلفية كحلية مع شبكة رملية رفيعة ومخططات أراضٍ
+  x.fillStyle='#09304E'; x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(188,155,117,.16)'; x.lineWidth=2; for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();} for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  let r=42; const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+  x.strokeStyle='rgba(188,155,117,.28)'; for(let k=0;k<16;k++){ const px=rnd()*W,py=rnd()*H,pw=80+rnd()*160,ph=60+rnd()*120; x.save(); x.translate(px+pw/2,py+ph/2); x.rotate((rnd()*16-8)*Math.PI/180); rrect(x,-pw/2,-ph/2,pw,ph,8); x.stroke(); x.restore(); }
+  // الترويسة
+  x.textAlign='right'; x.fillStyle='#BC9B75'; x.font="700 26px 'Noto Sans Arabic'"; x.direction='ltr'; x.textAlign='left'; x.fillText('RER / WATER YEAR 2027',70,96);
+  x.direction='rtl'; x.textAlign='right'; x.fillStyle='#F8F5F1'; x.font="800 64px 'Noto Kufi Arabic'"; x.fillText('لكل قطرة عنوان',W-70,112);
+  x.fillStyle='#BC9B75'; x.font="500 30px 'Noto Sans Arabic'"; x.fillText('السجل العقاري • عام المياه ٢٠٢٧',W-70,160);
+  // الشخصية
+  const ch=await loadImg(CHARS[G.char].img); if(ch) x.drawImage(ch,40,250,440,440);
+  // الاسم والإدارة
+  x.fillStyle='#F8F5F1'; x.font="800 58px 'Noto Kufi Arabic'"; x.fillText(G.nick,W-70,300);
+  x.fillStyle='#BC9B75'; x.font="600 34px 'Noto Sans Arabic'"; x.fillText(G.dept,W-70,352);
+  // النتيجة
+  x.fillStyle='#F8F5F1'; x.font="800 190px 'Noto Kufi Arabic'"; x.fillText(AR(G.final),W-70,560);
+  x.fillStyle='#BC9B75'; x.font="700 36px 'Noto Kufi Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`,W-70,615);
+  // المحفظة
+  x.fillStyle='#BC9B75'; rrect(x,W-70-470,660,470,86,22); x.fill();
+  const wimg=await loadImg('assets/icons/wallet.png'); if(wimg) x.drawImage(wimg,W-70-470+18,668,70,70);
+  x.fillStyle='#09304E'; x.font="800 40px 'Noto Kufi Arabic'"; x.fillText(`${AR(G.wallet)} لتر باقية في المحفظة`,W-70-30,718);
+  // الترتيب
+  const lb=leaderboard(); const rank=lb.findIndex(v=>v.me)+1;
+  x.fillStyle='#F8F5F1'; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`المرتبة ${AR(rank)} من ${AR(lb.length)} • ${G.official?'محاولة رسمية':'تدريب'}`,W-70,800);
+  // الشارات
+  const Bicons={'دروب بوس':'drop_ic','خبير المعرفة':'pin_ic','فليب ماستر':'flip_ic','دقة موقع':'house','مهندس الشبكة':'tree','بنّاء المدينة':'city','سلسلة ذهبية':'medal','أسطورة الماء':'trophy'};
+  const badges=(G.badges||[]).slice(0,4);
+  x.fillStyle='#BC9B75'; x.font="700 30px 'Noto Kufi Arabic'"; x.fillText('الشارات',W-70,880);
+  const bw=(W-140-3*16)/4;
+  for(let i=0;i<4;i++){ const bx=W-70-(i+1)*bw-i*16, by=905; x.fillStyle='rgba(255,255,255,.08)'; rrect(x,bx,by,bw,200,22); x.fill();
+    if(badges[i]){ const im=await loadImg(`assets/icons/${Bicons[badges[i]]||'medal'}.png`); if(im) x.drawImage(im,bx+bw/2-55,by+18,110,110); x.fillStyle='#F8F5F1'; x.font="700 26px 'Noto Kufi Arabic'"; x.textAlign='center'; x.fillText(badges[i],bx+bw/2,by+170); x.textAlign='right'; }
+    else { x.fillStyle='rgba(255,255,255,.25)'; x.font="700 26px 'Noto Kufi Arabic'"; x.textAlign='center'; x.fillText('—',bx+bw/2,by+115); x.textAlign='right'; } }
+  // الشخصيات الثلاث في الأسفل والخاتمة
+  const [d,p,f]=await Promise.all([loadImg('assets/drop.png'),loadImg('assets/pin.png'),loadImg('assets/flip.png')]);
+  if(d) x.drawImage(d,60,1160,120,120); if(p) x.drawImage(p,175,1160,120,120); if(f) x.drawImage(f,290,1168,110,110);
+  x.fillStyle='#F8F5F1'; x.font="700 34px 'Noto Kufi Arabic'"; x.fillText('كل لتر متبقٍ = نقطة ترتيب',W-70,1200);
+  x.fillStyle='#BC9B75'; x.font="500 28px 'Noto Sans Arabic'"; x.fillText('#لكل_قطرة_عنوان  #عام_المياه_2027',W-70,1250);
+  x.strokeStyle='#BC9B75'; x.lineWidth=3; x.beginPath(); x.moveTo(70,1310); x.lineTo(W-70,1310); x.stroke();
+  return new Promise(res=>c.toBlob(b=>res(b),'image/png'));
+}
+let shareBlob=null, shareURL=null;
+function shareText(){ return `لكل قطرة عنوان\n${G.nick} • ${G.dept}\nالنتيجة: ${AR(G.final)} من ${AR(MAX())} نقطة\nالمتبقي في المحفظة: ${AR(G.wallet)} لتر\nالشارات: ${(G.badges||[]).join('، ')||'—'}\n#لكل_قطرة_عنوان #السجل_العقاري #عام_المياه_2027`; }
+$('#btnShare').onclick=async()=>{
+  toast('نجهّز بطاقتك…');
+  shareBlob=await buildShareCard(); if(shareURL) URL.revokeObjectURL(shareURL); shareURL=URL.createObjectURL(shareBlob);
+  $('#sharePreview').src=shareURL; $('#shareSave').href=shareURL; $('#shareModal').classList.add('open');
+  const file=new File([shareBlob],'لكل-قطرة-عنوان.png',{type:'image/png'});
+  $('#shareNative').hidden = !(navigator.canShare && navigator.canShare({files:[file]})) && !navigator.share;
+};
+$('#shareClose').onclick=()=>$('#shareModal').classList.remove('open');
+$('#shareModal').onclick=e=>{ if(e.target.id==='shareModal') $('#shareModal').classList.remove('open'); };
+$('#shareNative').onclick=async()=>{ const file=new File([shareBlob],'لكل-قطرة-عنوان.png',{type:'image/png'});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],title:'لكل قطرة عنوان',text:shareText()}); else if(navigator.share) await navigator.share({title:'لكل قطرة عنوان',text:shareText()}); else toast('المشاركة غير مدعومة هنا — احفظ الصورة'); }catch(e){} };
+$('#shareCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(shareText()); toast('نُسخ نص النتيجة'); }catch(e){ toast('تعذّر النسخ'); } };
+
+/* ============ بدء / استئناف ============ */
+ROUNDS.forEach((r,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=r.name; $('#roundSel').appendChild(o); });
+function start(roundIdx){ G=newGame(roundIdx); if(G.official) store.set('official_'+G.date,true); save(); $('#roundSel').value=roundIdx; renderMap(); show('s-map'); toast(G.official?'هذه محاولتك الرسمية لليوم':'محاولة تدريب'); }
+$('#roundSel').onchange=e=>{ if(confirm('بدء جولة جديدة بـ'+ROUNDS[+e.target.value].name+'؟ تقدمك الحالي يُحذف.')) start(+e.target.value); else e.target.value=G.round; };
+$('#btnRestart').onclick=()=>{ if(confirm('بدء جولة جديدة؟ تقدمك الحالي يُحذف.')) start(G.round); };
+$('#btnAgain').onclick=()=>start(G.round);
+const saved=store.get('game');
+if (saved && !saved.done && saved.nick===P.nick){ G=saved; stopTimer(); $('#roundSel').value=G.round; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
+else start(0);
+hud();
+</script>
+</body>
+</html>
