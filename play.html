@@ -154,8 +154,8 @@
           <div class="pred"><input type="range" id="pred" min="0" max="200" value="150" step="5"><div class="pv"><span id="predV">١٥٠</span> لتر</div></div>
         </div>
         <div class="legend"><span><img src="assets/icons/btn_play.png" alt="">الحي المفتوح</span><span><img src="assets/icons/btn_check.png" alt="">مكتمل</span><span><img src="assets/icons/lock.png" alt="">مغلق</span><span><img src="assets/icons/plant2.png" alt="">نبتتك تكبر مع كل إعادة استخدام</span></div>
-        <div class="ibtn-row mt" style="justify-content:space-between">
-          <select class="input" id="roundSel" style="width:auto;font-size:13px;padding:8px 10px"></select>
+        <div class="ibtn-row mt" style="justify-content:flex-start">
+          <select class="input" id="roundSel" hidden></select>
           <button class="btn ghost sm" id="btnRestart">جولة جديدة</button>
         </div>
       </div>
@@ -201,6 +201,7 @@
       <div class="ibtn-row mt" style="justify-content:center;gap:22px">
         <span class="ibtn-lbl"><button class="ibtn lg" id="btnShare" aria-label="مشاركة"><img src="assets/icons/btn_share.png" alt=""></button>مشاركة النتيجة</span>
         <span class="ibtn-lbl"><button class="ibtn lg" id="btnAgain" aria-label="جولة جديدة"><img src="assets/icons/btn_play.png" alt=""></button>جولة تدريب</span>
+        <span class="ibtn-lbl"><button class="ibtn lg" id="btnOther" aria-label="جولة أخرى"><img src="assets/icons/pin_ic.png" alt=""></button><span id="btnOtherLbl">أسئلة جديدة</span></span>
       </div>
     </div>
     <div class="card mt">
@@ -580,6 +581,7 @@ function finish(){
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
   const diff=G.wallet-G.pred;
   $('#predNote').textContent=`توقعت ${AR(G.pred)} لترًا وبقي معك ${AR(G.wallet)} لترًا${diff===0?' — توقع دقيق!':diff>0?' — أحسن من توقعك بـ'+AR(diff)+' لتر':' — أقل من توقعك بـ'+AR(-diff)+' لتر'}. كل لتر متبقٍ = نقطة ترتيب.`;
+  $('#btnOtherLbl').textContent = ROUNDS[(G.round+1)%ROUNDS.length].name + ' — أسئلة جديدة';
   renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); renderSources(); show('s-end');
 }
 function renderStatement(){
@@ -718,6 +720,7 @@ function start(roundIdx){ G=newGame(roundIdx); if(G.official) store.set('officia
 $('#roundSel').onchange=e=>{ if(confirm('بدء جولة جديدة بـ'+ROUNDS[+e.target.value].name+'؟ تقدمك الحالي يُحذف.')) start(+e.target.value); else e.target.value=G.round; };
 $('#btnRestart').onclick=()=>{ if(confirm('بدء جولة جديدة؟ تقدمك الحالي يُحذف.')) start(G.round); };
 $('#btnAgain').onclick=()=>start(G.round);
+$('#btnOther').onclick=()=>start((G.round+1)%ROUNDS.length);
 const saved=store.get('game');
 if (saved && !saved.done && saved.nick===P.nick){ G=saved; stopTimer(); $('#roundSel').value=G.round; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
 else start(0);
